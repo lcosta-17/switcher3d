@@ -29,8 +29,8 @@
     <section class="panel">
       <h2>Integrazione</h2>
       <p>Carica <code>switch3d.css</code> e <code>switch3d.js</code>, poi passa i dati preparati dal tuo progetto:</p>
-      <pre><code>&lt;link rel="stylesheet" href="/switch3d/switch3d.css"&gt;
-&lt;script src="/switch3d/switch3d.js" defer&gt;&lt;/script&gt;
+      <pre><code>&lt;link rel="stylesheet" href="./switch3d.css"&gt;
+&lt;script src="./switch3d.js" defer&gt;&lt;/script&gt;
 
 &lt;script&gt;
   FlazioSwitch3D.init({
@@ -40,7 +40,8 @@
         tagline: "Workspace",
         description: "Dati forniti dall'applicazione host.",
         svg: "&lt;svg …&gt;",   // oppure icon: "fa-solid fa-bullhorn"
-        current: true       // lo strumento in cui ti trovi ora
+        current: true,      // lo strumento in cui ti trovi ora
+        locked: false       // stato già calcolato dall'app host
       },
       // …altri strumenti
     ]
@@ -53,7 +54,7 @@
       <dl class="opts">
         <dt><code>tools[]</code></dt>
         <dd><code>name</code>, <code>tagline</code>, <code>description</code>, <code>url</code>,
-          <code>svg</code> o <code>icon</code>, <code>current</code>.</dd>
+          <code>svg</code> o <code>icon</code>, <code>current</code>, <code>locked</code>.</dd>
         <dt><code>holdKey</code></dt>
         <dd>Tasto da tenere premuto. Default <code>"Alt"</code>; la suite usa <code>"Shift"</code>.</dd>
         <dt><code>accents[]</code></dt>
