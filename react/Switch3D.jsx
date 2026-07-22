@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Wrapper React/Next per Flazio Switch3D.
+ * Wrapper React/Next per Switch3D.
  * Il motore e lo stile sono caricati dalla distribuzione HTTPS condivisa.
  * Catalogo, URL e permessi vengono preparati dall'applicazione host.
  *
@@ -50,7 +50,7 @@ export default function Switch3D({ assetUrl, tools, onOpen, holdKey = "Shift" })
         if (disposed) instance?.destroy?.();
         else instanceRef.current = instance;
       })
-      .catch((error) => console.error("Impossibile caricare Flazio Switch3D", error));
+      .catch((error) => console.error("Impossibile caricare Switch3D", error));
 
     return () => {
       disposed = true;

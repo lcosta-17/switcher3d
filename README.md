@@ -1,35 +1,18 @@
-# Flazio Switch3D
+# Switcher3D
 
-Componente UI standalone per selezionare gli strumenti Flazio con un coverflow 3D.
-È scritto in HTML, CSS e JavaScript vanilla, non richiede build e non contiene
-URL, credenziali, cataloghi o dipendenze da Flazio Suite Hub.
+Componente UI standalone in HTML, CSS e JavaScript vanilla. Non richiede build,
+non effettua richieste di rete e utilizza esclusivamente i parametri ricevuti
+dall'applicazione host.
 
-Il progetto che lo integra è responsabile di:
-
-- recuperare catalogo e permessi dal proprio backend;
-- impostare `current` e `locked` per ogni strumento;
-- passare gli URL corretti per il proprio ambiente;
-- gestire eventualmente la navigazione con `onOpen`.
-
-## File pubblici
-
-Con GitHub Pages attivo su `main`:
-
-```text
-https://lcosta-17.github.io/switcher3d/switch3d.js
-https://lcosta-17.github.io/switcher3d/switch3d.css
-https://lcosta-17.github.io/switcher3d/
-```
-
-## API
+## Utilizzo
 
 ```html
-<link rel="stylesheet" href="https://lcosta-17.github.io/switcher3d/switch3d.css">
-<script src="https://lcosta-17.github.io/switcher3d/switch3d.js"></script>
+<link rel="stylesheet" href="/switcher3d.css">
+<script src="/switcher3d.js"></script>
 <script>
   FlazioSwitch3D.init({
     holdKey: "Shift",
-    tools: catalogFromYourBackend,
+    tools: toolsFromTheHostApplication,
     onOpen: function (tool) {
       window.location.assign(tool.url);
     }
@@ -45,42 +28,42 @@ Ogni elemento di `tools` può contenere:
   name: "Nome tool",
   tagline: "Categoria",
   description: "Descrizione",
-  url: "https://url-fornito-dall-app.example",
+  url: applicationProvidedUrl,
   current: false,
   locked: false,
   svg: "<svg>...</svg>"
 }
 ```
 
+Le proprietà `url`, `svg`, `icon`, `current` e `locked` sono stabilite dal
+progetto che integra il componente. In alternativa, `onOpen(tool)` può gestire
+la selezione senza utilizzare `tool.url`.
+
 `init()` restituisce `{ open, close, destroy }`.
 
-## Responsabilità del componente
+## Opzioni principali
 
-Lo Switch3D gestisce esclusivamente:
-
-- rendering e animazioni 3D;
-- apertura tramite pressione prolungata del tasto configurato;
-- navigazione con rotellina, frecce e tastiera;
-- visualizzazione degli stati `current` e `locked`;
-- callback `onOpen(tool)`.
-
-Non effettua richieste di rete e non conosce SSO, sessioni o permessi.
+- `tools`: strumenti da mostrare;
+- `holdKey`: tasto che apre il selettore;
+- `onOpen(tool)`: callback di selezione;
+- `cssUrl`: foglio di stile da caricare automaticamente;
+- `icons`: mappa opzionale di icone per slug;
+- `accents`: palette opzionale delle card.
 
 ## React / Next.js
 
-`react/Switch3D.jsx` è un wrapper di riferimento. Riceve `assetUrl` e `tools`
-dall'applicazione host e carica il motore pubblicato da questa repository.
+Il wrapper in `react/Switch3D.jsx` riceve `assetUrl`, `tools`, `holdKey` e
+`onOpen` dall'applicazione host.
 
 ```jsx
 <Switch3D
-  assetUrl={process.env.NEXT_PUBLIC_SWITCH3D_URL}
+  assetUrl={publicAssetBase}
   tools={tools}
   holdKey="Shift"
-  onOpen={(tool) => window.location.assign(tool.url)}
+  onOpen={(tool) => navigate(tool.url)}
 />
 ```
 
-## Sviluppo
+## Demo
 
-Apri `index.html` tramite un server HTTP statico. La demo utilizza esclusivamente
-dati fittizi e non naviga verso applicazioni esterne.
+`index.html` usa esclusivamente dati fittizi e non naviga verso servizi esterni.

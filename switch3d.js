@@ -1,8 +1,5 @@
 /* =========================================================
-   Flazio Switch3D — selettore strumenti in coverflow 3D
-   Componente UI standalone condiviso dalla suite.
-   Modificando questo file (o switch3d.css) cambia lo switcher di TUTTI
-   i progetti che lo caricano da qui.
+   Switch3D — componente UI standalone in coverflow 3D.
 
    Confezionato in UMD: funziona ovunque senza build.
      • <script src="…/switch3d.js">   → window.FlazioSwitch3D
@@ -11,7 +8,7 @@
 
    API:
      FlazioSwitch3D.init({ tools, … }) → riceve i dati dall'applicazione host.
-   Il componente non conosce Hub, SSO, cataloghi o URL di ambiente.
+   Il componente utilizza esclusivamente i parametri ricevuti.
    Ritorna { open, close, destroy }.
    ========================================================= */
 (function (root, factory) {
@@ -29,7 +26,7 @@
   var FOCUS_SCALE = 0.18; // quanto cresce la card a fuoco
   var HOLD_MS = 220;
 
-  /* --- accenti per card (palette semantica Flazio) --- */
+  /* --- palette predefinita, sostituibile tramite options.accents --- */
   var ACCENTS = [
     { accent: "#0071f1", tint: "#eaf3fe" },
     { accent: "#00b994", tint: "#e4f8f3" },
@@ -38,13 +35,9 @@
     { accent: "#495b73", tint: "#eef0f3" }
   ];
 
-  /* --- icone di default per slug: così i progetti non devono passarle --- */
+  /* --- icone generiche di fallback; le icone applicative arrivano nei parametri --- */
   var S = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">';
   var ICONS = {
-    "ads-control": S + '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>',
-    "mail-broadcast": S + '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>',
-    "user-journey": S + '<line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>',
-    "blog-publisher": S + '<path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>',
     _lock: S + '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg>',
     _fallback: S + '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>'
   };
@@ -160,7 +153,7 @@
 
       var body = el("span", "fsw3d-body");
       var tag = el("span", "fsw3d-tag");
-      tag.textContent = tool.tagline || "Flazio Suite";
+      tag.textContent = tool.tagline || "Applicazione";
       var title = el("strong", "fsw3d-title");
       title.textContent = tool.name;
       var desc = el("span", "fsw3d-desc");
@@ -255,7 +248,7 @@
       var current = clamp(focusIdx, 0, total - 1);
       readNum.textContent = String(current + 1).padStart(2, "0");
       capName.textContent = tools[current].name;
-      capTag.textContent = tools[current].tagline || "Flazio Suite";
+      capTag.textContent = tools[current].tagline || "Applicazione";
     }
 
     function frame(t) {
