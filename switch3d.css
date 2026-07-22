@@ -1,0 +1,379 @@
+/* =========================================================
+   Flazio Switch3D — selettore strumenti in coverflow 3D
+   Standalone: nessuna dipendenza, nessun build. Le classi sono
+   prefissate fsw3d- per non collidere col progetto ospite.
+
+   Personalizzazione: sovrascrivi le variabili su .fsw3d
+   (--fsw-bg, --fsw-border, --fsw-text, --fsw-muted, --fsw-radius,
+    --fsw-depth). Gli accenti per card arrivano da JS come
+   --tool-accent / --tool-tint.
+
+   NB: transform e opacity delle card sono scritti dal motore a
+   60fps — non aggiungere transition su .fsw3d-card.
+   ========================================================= */
+
+.fsw3d {
+  --fsw-bg: #ffffff;
+  --fsw-border: #e9ecef;
+  --fsw-text: #0c1424;
+  --fsw-muted: #667085;
+  --fsw-radius: 1.1rem;
+  --fsw-depth: 20px;
+  --fsw-ease: cubic-bezier(0.19, 1, 0.22, 1);
+
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+  font-family: inherit;
+}
+.fsw3d.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* ---------- backdrop ---------- */
+.fsw3d-backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  width: 100%;
+  background: color-mix(in srgb, var(--fsw-bg) 82%, transparent);
+  backdrop-filter: blur(0) saturate(1);
+  transition: backdrop-filter 0.5s var(--fsw-ease);
+  cursor: pointer;
+}
+.fsw3d.is-active .fsw3d-backdrop { backdrop-filter: blur(14px) saturate(1.05); }
+.fsw3d-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(60% 55% at 50% 44%, rgba(0, 113, 241, 0.1), transparent 70%);
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 0.55s ease, transform 0.6s var(--fsw-ease);
+}
+.fsw3d.is-active .fsw3d-backdrop::after { opacity: 0.7; transform: scale(1); }
+
+/* ---------- scena ----------
+   Porta SOLO la prospettiva: nessun transform qui, altrimenti la
+   proiezione 3D si deforma. La dolly d'ingresso è sul deck. */
+.fsw3d-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1600px;
+  perspective-origin: 50% 46%;
+}
+.fsw3d-deck {
+  position: relative;
+  width: 288px;
+  height: 384px;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* ---------- card ---------- */
+.fsw3d-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 288px;
+  height: 384px;
+  transform: translate(-50%, -50%);
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Spessore: piano posteriore + due coste estruse all'indietro.
+   Con l'imbardata se ne vede una sola (l'altra è backface-hidden). */
+.fsw3d-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--fsw-radius);
+  background: color-mix(in srgb, var(--tool-accent, #0071f1) 14%, #c9d2e2);
+  transform: translateZ(calc(-1 * var(--fsw-depth)));
+}
+.fsw3d-edge {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: var(--fsw-depth);
+  backface-visibility: hidden;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--tool-accent, #0071f1) 10%, #eef1f7),
+    color-mix(in srgb, var(--tool-accent, #0071f1) 24%, #c4cddd)
+  );
+}
+.fsw3d-edge.is-left { left: 0; transform-origin: left center; transform: rotateY(90deg); }
+.fsw3d-edge.is-right { right: 0; transform-origin: right center; transform: rotateY(-90deg); }
+
+.fsw3d-slab {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--fsw-border);
+  border-radius: var(--fsw-radius);
+  background: var(--fsw-bg);
+  box-shadow: 0 28px 60px -28px rgba(12, 20, 36, 0.45);
+  overflow: hidden;
+  will-change: filter;
+  transition: box-shadow 0.4s var(--fsw-ease), border-color 0.35s ease;
+}
+.fsw3d-card.is-focus .fsw3d-slab {
+  border-color: var(--tool-accent, #0071f1);
+  box-shadow:
+    0 34px 78px -26px rgba(12, 20, 36, 0.55),
+    0 0 0 3px color-mix(in srgb, var(--tool-accent, #0071f1) 22%, transparent);
+}
+
+/* zona illustrata */
+.fsw3d-thumb {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 54%;
+  flex: 0 0 54%;
+  overflow: hidden;
+  background: var(--tool-tint, #eaf3fe);
+  border-bottom: 1px solid var(--fsw-border);
+}
+.fsw3d-thumb::before {
+  content: "";
+  position: absolute;
+  right: -30%;
+  top: -45%;
+  width: 130%;
+  height: 130%;
+  background: radial-gradient(circle at 68% 32%, var(--tool-accent, #0071f1) 0%, transparent 58%);
+  opacity: 0.3;
+}
+.fsw3d-glyph {
+  position: relative;
+  display: inline-flex;
+  font-size: 4.25rem;
+  line-height: 1;
+  color: var(--tool-accent, #0071f1);
+  filter: drop-shadow(0 14px 22px color-mix(in srgb, var(--tool-accent, #0071f1) 35%, transparent));
+}
+.fsw3d-glyph svg { width: 4.25rem; height: 4.25rem; }
+.fsw3d-index {
+  position: absolute;
+  left: 1.1rem;
+  bottom: 0.5rem;
+  color: var(--tool-accent, #0071f1);
+  font-size: 3.1rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.85;
+  opacity: 0.18;
+}
+.fsw3d-live {
+  position: absolute;
+  right: 0.9rem;
+  top: 0.9rem;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+  background: var(--fsw-bg);
+  color: var(--tool-accent, #0071f1);
+  font-size: 0.625rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow: 0 4px 12px -6px rgba(12, 20, 36, 0.4);
+}
+
+/* corpo */
+.fsw3d-body {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 1.15rem 1.35rem 1.3rem;
+}
+.fsw3d-tag {
+  align-self: flex-start;
+  color: var(--tool-accent, #0071f1);
+  font-size: 0.625rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.fsw3d-title {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--fsw-text);
+}
+.fsw3d-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 0.45rem 0 0;
+  color: var(--fsw-muted);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+.fsw3d-foot { position: relative; margin-top: auto; padding-top: 0.75rem; }
+.fsw3d-open, .fsw3d-here {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+.fsw3d-open { color: var(--tool-accent, #0071f1); }
+.fsw3d-here { color: var(--fsw-muted); }
+
+/* ---------- chrome ---------- */
+.fsw3d-readout, .fsw3d-caption, .fsw3d-hint {
+  opacity: 0;
+  transition: opacity 0.4s ease, transform 0.45s var(--fsw-ease);
+}
+.fsw3d.is-active .fsw3d-readout,
+.fsw3d.is-active .fsw3d-caption,
+.fsw3d.is-active .fsw3d-hint { opacity: 1; transform: translateX(-50%); }
+
+.fsw3d-caption {
+  position: absolute;
+  left: 50%;
+  top: 4.5rem;
+  transform: translateX(-50%) translateY(-12px);
+  transition-delay: 0.08s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.fsw3d-caption strong { font-size: 1.05rem; font-weight: 800; letter-spacing: -0.01em; color: var(--fsw-text); }
+.fsw3d-caption small {
+  margin-top: 0.15rem;
+  color: #0071f1;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.fsw3d-readout {
+  position: absolute;
+  left: 50%;
+  bottom: 5.5rem;
+  transform: translateX(-50%) translateY(12px);
+  transition-delay: 0.12s;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--fsw-border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fsw-bg) 70%, transparent);
+  backdrop-filter: blur(6px);
+  color: var(--fsw-muted);
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  box-shadow: 0 8px 20px -14px rgba(12, 20, 36, 0.4);
+}
+.fsw3d-readout > span:first-child { font-size: 1.3rem; font-weight: 800; color: #0071f1; }
+.fsw3d-readout-sep { opacity: 0.4; }
+
+.fsw3d-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 1.75rem;
+  transform: translateX(-50%) translateY(12px);
+  transition-delay: 0.18s;
+  color: var(--fsw-muted);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+.fsw3d-hint kbd {
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--fsw-border);
+  border-bottom-width: 2px;
+  border-radius: 0.375rem;
+  background: var(--fsw-bg);
+  color: var(--fsw-text);
+  font: inherit;
+}
+
+/* Interazione da trackpad/tastiera: su mobile resta silente. */
+@media (max-width: 767.98px) { .fsw3d { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .fsw3d-backdrop, .fsw3d-backdrop::after,
+  .fsw3d-readout, .fsw3d-caption, .fsw3d-hint { transition: opacity 0.15s ease; transform: none; }
+  .fsw3d.is-active .fsw3d-readout,
+  .fsw3d.is-active .fsw3d-caption,
+  .fsw3d.is-active .fsw3d-hint { transform: translateX(-50%); }
+}
+
+/* ---------- strumento senza permesso ----------
+   Mostrato ma spento e col lucchetto: comunica che esiste e che serve
+   l'accesso. Niente `filter` sullo slab: lì il motore scrive la sfocatura
+   per profondità e la sovrascriverebbe. */
+.fsw3d-card.is-locked { cursor: not-allowed; }
+.fsw3d-card.is-locked .fsw3d-slab { background: #f4f5f7; }
+.fsw3d-card.is-locked .fsw3d-thumb {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+.fsw3d-card.is-locked .fsw3d-tag,
+.fsw3d-card.is-locked .fsw3d-title { color: #98a2b3; }
+.fsw3d-card.is-locked .fsw3d-desc { color: #b0b8c4; }
+/* la card bloccata non prende il bordo d'accento quando è a fuoco */
+.fsw3d-card.is-locked.is-focus .fsw3d-slab {
+  border-color: #d0d5dd;
+  box-shadow:
+    0 34px 78px -26px rgba(12, 20, 36, 0.45),
+    0 0 0 3px rgba(152, 162, 179, 0.18);
+}
+
+/* lucchetto nell'angolo dell'illustrazione */
+.fsw3d-lock {
+  position: absolute;
+  right: 0.9rem;
+  top: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--fsw-bg);
+  color: #667085;
+  box-shadow: 0 4px 12px -6px rgba(12, 20, 36, 0.45);
+}
+.fsw3d-lock svg { width: 1rem; height: 1rem; }
+
+.fsw3d-denied {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #98a2b3;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+.fsw3d-denied svg { width: 0.9rem; height: 0.9rem; }

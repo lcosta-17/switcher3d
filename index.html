@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Flazio Switch3D — selettore strumenti</title>
+  <link rel="stylesheet" href="./switch3d.css">
+  <link rel="stylesheet" href="./demo.css">
+  <script src="./switch3d.js" defer></script>
+  <script src="./demo.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header class="page-head">
+      <p class="eyebrow">Flazio Suite</p>
+      <h1>Switch3D</h1>
+      <p class="lead">
+        Selettore strumenti in coverflow 3D. Vanilla, zero dipendenze, zero build:
+        due file da copiare e una chiamata a <code>init()</code>.
+      </p>
+      <p class="cta">
+        Tieni premuto <kbd id="key-label">Shift</kbd> e scorri con due dita —
+        rilascia per selezionare lo strumento a fuoco.
+      </p>
+      <p class="cta"><button id="open-demo" type="button">Apri demo</button> <span id="demo-result" aria-live="polite"></span></p>
+    </header>
+
+    <section class="panel">
+      <h2>Integrazione</h2>
+      <p>Carica <code>switch3d.css</code> e <code>switch3d.js</code>, poi passa i dati preparati dal tuo progetto:</p>
+      <pre><code>&lt;link rel="stylesheet" href="/switch3d/switch3d.css"&gt;
+&lt;script src="/switch3d/switch3d.js" defer&gt;&lt;/script&gt;
+
+&lt;script&gt;
+  FlazioSwitch3D.init({
+    tools: [
+      {
+        name: "Tool One",
+        tagline: "Workspace",
+        description: "Dati forniti dall'applicazione host.",
+        svg: "&lt;svg …&gt;",   // oppure icon: "fa-solid fa-bullhorn"
+        current: true       // lo strumento in cui ti trovi ora
+      },
+      // …altri strumenti
+    ]
+  });
+&lt;/script&gt;</code></pre>
+    </section>
+
+    <section class="panel">
+      <h2>Opzioni</h2>
+      <dl class="opts">
+        <dt><code>tools[]</code></dt>
+        <dd><code>name</code>, <code>tagline</code>, <code>description</code>, <code>url</code>,
+          <code>svg</code> o <code>icon</code>, <code>current</code>.</dd>
+        <dt><code>holdKey</code></dt>
+        <dd>Tasto da tenere premuto. Default <code>"Alt"</code>; la suite usa <code>"Shift"</code>.</dd>
+        <dt><code>accents[]</code></dt>
+        <dd>Palette per card: <code>[{ accent, tint }, …]</code>. Di default usa i colori semantici Flazio.</dd>
+        <dt><code>onOpen(tool)</code></dt>
+        <dd>Intercetta l'apertura invece di navigare (utile per SPA/router).</dd>
+      </dl>
+      <p class="note">
+        Il tema si personalizza con le variabili CSS su <code>.fsw3d</code>:
+        <code>--fsw-bg</code>, <code>--fsw-border</code>, <code>--fsw-text</code>,
+        <code>--fsw-muted</code>, <code>--fsw-radius</code>, <code>--fsw-depth</code> (spessore card).
+      </p>
+    </section>
+
+    <section class="panel">
+      <h2>Comandi</h2>
+      <ul class="keys">
+        <li><kbd class="k">Shift</kbd> tieni premuto — apre il coverflow</li>
+        <li><kbd class="k">Shift</kbd> + rotellina — vola tra gli strumenti (con inerzia)</li>
+        <li>rilascia <kbd class="k">Shift</kbd> — seleziona lo strumento a fuoco</li>
+        <li><kbd class="k">←</kbd> <kbd class="k">→</kbd> naviga · <kbd class="k">Invio</kbd> apre · <kbd class="k">Esc</kbd> annulla</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>
